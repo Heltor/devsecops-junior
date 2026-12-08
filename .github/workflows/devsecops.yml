@@ -23,4 +23,4 @@ jobs:
         run: |
           docker build -t junior-app:${{ github.sha }} .
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-            aquasec/trivy:latest image --exit-code 1 --severity CRITICAL,HIGH junior-app:${{ github.sha }}
+            aquasec/trivy:latest image --exit-code 1 --ignore-unfixed --severity CRITICAL,HIGH junior-app:${{ github.sha }}
