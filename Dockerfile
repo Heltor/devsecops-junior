@@ -1,7 +1,8 @@
 FROM python:3.11-alpine
 
 RUN apk update && apk upgrade --no-cache \
-    && pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" \
+    && pip uninstall -y setuptools wheel \
+    && rm -rf /usr/local/lib/python3.11/ensurepip \
     && adduser -D -u 1001 appuser
 
 WORKDIR /app
