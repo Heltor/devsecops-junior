@@ -8,14 +8,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
       - name: Secret Scan (Gitleaks)
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: SAST (Semgrep)
-        uses: returntocorp/semgrep-action@v1
-        with:
-          config: p/python p/flask
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/src" semgrep/semgrep:latest \
+            semgrep scan --config=p/python --config=p/flask --error /src
+
       - name: Build & Scan Image (Trivy)
         run: |
           docker build -t junior-app:${{ github.sha }} .
