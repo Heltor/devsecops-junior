@@ -1,8 +1,7 @@
 FROM python:3.11-alpine
 
-# Обновляем системные пакеты, обновляем pip/setuptools (частый источник CVE) и создаем пользователя
 RUN apk update && apk upgrade --no-cache \
-    && pip install --no-cache-dir --upgrade pip setuptools wheel \
+    && pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" \
     && adduser -D -u 1001 appuser
 
 WORKDIR /app
