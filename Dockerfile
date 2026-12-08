@@ -1,7 +1,9 @@
-FROM python:3.11-slim
+FROM python:3.11-alpine
 
-RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* \
-    && useradd -m -u 1001 appuser
+# Обновляем системные пакеты, обновляем pip/setuptools (частый источник CVE) и создаем пользователя
+RUN apk update && apk upgrade --no-cache \
+    && pip install --no-cache-dir --upgrade pip setuptools wheel \
+    && adduser -D -u 1001 appuser
 
 WORKDIR /app
 
