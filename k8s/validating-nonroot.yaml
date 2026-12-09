@@ -1,0 +1,16 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-non-root
+spec:
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validationActions:
+    - Deny
+  validations:
+    - expression: "object.spec.?securityContext.?runAsNonRoot.orValue(false) == true"
+      message: "Безопасность: запуск контейнеров от root запрещен!"

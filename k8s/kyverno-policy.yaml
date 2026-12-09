@@ -1,0 +1,38 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-image-and-nonroot
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: require-non-root
+      match:
+        any:
+        - resources:
+            kinds: ["Pod"]
+      validate:
+        message: "Безопасность: запуск контейнеров от root запрещен!"
+        pattern:
+          spec:
+            securityContext:
+              runAsNonRoot: true
+    - name: check-cosign-signature
+      match:
+        any:
+        - resources:
+            kinds: ["Pod"]
+      verifyImages:
+      - imageReferences:
+        - "localhost:32000/*"
+        mutateDigest: false
+        verifyDigest: false
+        attestors:
+        - count: 1
+          entries:
+          - keys:
+              publicKeys: |-
+                  -----BEGIN PUBLIC KEY-----
+                  MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEyoZkdTesiYRe3kvAdlWLNt0BJd9M
+                  mH4kVCvxM35YtJfHrOZi7zAIj9xlLUsb5LkrcdTfW6R9UhUUS0Pi3TgMFA==
+                  -----END PUBLIC KEY-----

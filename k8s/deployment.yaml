@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: secure-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: secure-app
+  template:
+    metadata:
+      labels:
+        app: secure-app
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+      containers:
+      - name: app
+        image: registry.container-registry.svc.cluster.local:5000/secure-app:v1
+        command: ["gunicorn", "--bind", "0.0.0.0:5000", "--worker-tmp-dir", "/tmp", "app:app"]
+        ports:
+        - containerPort: 5000
+        volumeMounts:
+        - name: tmp-volume
+          mountPath: /tmp
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+      volumes:
+      - name: tmp-volume
+        emptyDir: {}

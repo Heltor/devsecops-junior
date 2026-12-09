@@ -1,0 +1,32 @@
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: check-cosign-signature
+spec:
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validationActions:
+    - Deny
+  matchImageReferences:
+    - glob: "registry.container-registry.svc.cluster.local:5000/*"
+  validationConfigurations:
+    mutateDigest: false
+    verifyDigest: false
+    required: true
+  attestors:
+    - name: cosign
+      cosign:
+        key:
+          data: |-
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEyoZkdTesiYRe3kvAdlWLNt0BJd9M
+            mH4kVCvxM35YtJfHrOZi7zAIj9xlLUsb5LkrcdTfW6R9UhUUS0Pi3TgMFA==
+            -----END PUBLIC KEY-----
+  validations:
+    - expression: >-
+        images.containers.map(image, verifyImageSignatures(image, [attestors.cosign])).all(e, e > 0)
+      message: "Безопасность: образ контейнера не подписан ключом Cosign!"
